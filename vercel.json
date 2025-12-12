@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://cs348-final-project.onrender.com/api/:path*"
+    }
+  ]
+}
+

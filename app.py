@@ -15,6 +15,12 @@ db = SQLAlchemy(app)
 
 # ==================== DATABASE MODELS ====================
 
+@app.route("/", methods=["GET"])
+def health():
+    """Simple health check for deployment"""
+    return jsonify({"status": "ok", "message": "API is running"}), 200
+
+
 class User(db.Model):
     """Users who track their workouts"""
     __tablename__ = 'users'
@@ -648,7 +654,7 @@ def init_db():
             WorkoutExercise(workout_id=workout4.id, exercise_type_id=exercises[18].id, sets=3, reps=12, weight=35),  # Hammer Curls
         ]
         db.session.add_all(workout4_exercises)
-        
+
         db.session.commit()
         print("✓ Database initialized with sample data!")
         print(f"  - {len(muscle_groups)} muscle groups")
