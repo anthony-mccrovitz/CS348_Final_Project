@@ -1,0 +1,109 @@
+.workouts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.workout-card {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.workout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.workout-header h3 {
+  color: #333;
+  margin-bottom: 0.5rem;
+  margin-top: 0;
+}
+
+.workout-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.workout-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.workout-notes {
+  color: #666;
+  font-style: italic;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.exercises-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.exercise-item {
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #667eea;
+}
+
+.exercise-item strong {
+  color: #667eea;
+  font-size: 1.1rem;
+}
+
+.exercise-item small {
+  color: #999;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  background: #667eea;
+  color: white;
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+.muscle-badge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  background: #764ba2;
+  color: white;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  margin-left: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .workout-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .exercises-list {
+    grid-template-columns: 1fr;
+  }
+  
+  .workout-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+  
+  .workout-actions button {
+    flex: 1;
+  }
+}
+

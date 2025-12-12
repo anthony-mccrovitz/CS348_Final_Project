@@ -1,0 +1,184 @@
+.filters-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.filters-section h3 {
+  color: #667eea;
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+.filter-note {
+  color: #764ba2;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filter-form .form-group {
+  margin-bottom: 0;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.statistics-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+
+.statistics-section h3 {
+  color: #667eea;
+  margin-bottom: 1.5rem;
+  margin-top: 0;
+}
+
+.top-exercises,
+.muscle-distribution {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: #f8f9fa;
+  border-radius: 12px;
+}
+
+.top-exercises h4,
+.muscle-distribution h4 {
+  color: #764ba2;
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+.top-exercises-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.top-exercise-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.top-exercise-item .rank {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #667eea;
+  margin-right: 1rem;
+  min-width: 40px;
+}
+
+.top-exercise-item .exercise-name {
+  flex: 1;
+  font-weight: 600;
+  color: #333;
+}
+
+.top-exercise-item .exercise-count {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.muscle-distribution-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.muscle-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.muscle-label {
+  font-weight: 600;
+  color: #333;
+}
+
+.muscle-bar-container {
+  position: relative;
+  background: #e0e0e0;
+  border-radius: 8px;
+  height: 30px;
+  overflow: hidden;
+}
+
+.muscle-bar-fill {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.muscle-bar-text {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.report-workouts-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.report-workouts-section h3 {
+  color: #667eea;
+  margin-bottom: 1.5rem;
+  margin-top: 0;
+}
+
+.report-workouts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.report-workouts-list .workout-card {
+  margin-bottom: 0;
+}
+
+.report-workouts-list .workout-header h4 {
+  color: #333;
+  margin: 0 0 0.5rem 0;
+}
+
+@media (max-width: 768px) {
+  .filter-form .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .filter-actions {
+    flex-direction: column;
+  }
+  
+  .filter-actions button {
+    width: 100%;
+  }
+}
+
