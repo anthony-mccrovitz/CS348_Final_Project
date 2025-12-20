@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 
+// Allow overriding the API base (for Vercel -> Render) via env var
+const API_BASE = process.env.REACT_APP_API_BASE || '';
+
 function Workouts() {
   const [workouts, setWorkouts] = useState([]);
   const [exerciseTypes, setExerciseTypes] = useState([]);
@@ -18,14 +21,14 @@ function Workouts() {
   }, []);
 
   const loadWorkouts = () => {
-    fetch('/api/workouts')
+    fetch(`${API_BASE}/api/workouts`)
       .then(res => res.json())
       .then(data => setWorkouts(data))
       .catch(err => console.error('Error:', err));
   };
 
   const loadExerciseTypes = () => {
-    fetch('/api/exercise-types')
+    fetch(`${API_BASE}/api/exercise-types`)
       .then(res => res.json())
       .then(data => setExerciseTypes(data))
       .catch(err => console.error('Error:', err));
@@ -33,7 +36,7 @@ function Workouts() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const url = editingId ? `/api/workouts/${editingId}` : '/api/workouts';
+    const url = editingId ? `${API_BASE}/api/workouts/${editingId}` : `${API_BASE}/api/workouts`;
     const method = editingId ? 'PUT' : 'POST';
     
     fetch(url, {

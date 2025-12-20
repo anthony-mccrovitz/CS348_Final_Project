@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
 
+// Allow overriding the API base (for Vercel -> Render) via env var
+const API_BASE = process.env.REACT_APP_API_BASE || '';
+
 function Reports() {
   const [muscleGroups, setMuscleGroups] = useState([]);
   const [exerciseTypes, setExerciseTypes] = useState([]);
@@ -24,12 +27,12 @@ function Reports() {
     });
 
     // Load dropdowns from database
-    fetch('/api/muscle-groups')
+    fetch(`${API_BASE}/api/muscle-groups`)
       .then(res => res.json())
       .then(data => setMuscleGroups(data))
       .catch(err => console.error('Error:', err));
 
-    fetch('/api/exercise-types')
+    fetch(`${API_BASE}/api/exercise-types`)
       .then(res => res.json())
       .then(data => setExerciseTypes(data))
       .catch(err => console.error('Error:', err));
@@ -44,7 +47,7 @@ function Reports() {
     if (filters.muscleGroupId) params.append('muscle_group_id', filters.muscleGroupId);
     if (filters.exerciseTypeId) params.append('exercise_type_id', filters.exerciseTypeId);
 
-    fetch(`/api/reports/workouts?${params.toString()}`)
+    fetch(`${API_BASE}/api/reports/workouts?${params.toString()}`)
       .then(res => res.json())
       .then(data => setReport(data))
       .catch(err => console.error('Error:', err));
