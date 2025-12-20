@@ -7,8 +7,12 @@ import os
 app = Flask(__name__)
 CORS(app)
 
+db_url = os.environ.get("DATABASE_URL")
+# Render/Vercel provide postgres://; SQLAlchemy expects postgresql://
+if db_url and db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql://", 1)
 db_path = os.path.join(os.path.dirname(__file__), 'app.db')
-app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
+app.config['SQLALCHEMY_DATABASE_URI'] = db_url or f'sqlite:///{db_path}'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
@@ -114,6 +118,122 @@ def parse_float(value):
         return float(value)
     except Exception:
         return None
+
+
+def create_sample_data():
+    """Seed the database with sample data (idempotent helper)."""
+    # Create muscle groups
+    muscle_groups = [
+        MuscleGroup(name='Chest', description='Chest muscles - pectorals'),
+        MuscleGroup(name='Back', description='Back muscles - lats, traps, rhomboids'),
+        MuscleGroup(name='Legs', description='Leg muscles - quads, hamstrings, glutes, calves'),
+        MuscleGroup(name='Shoulders', description='Shoulder muscles - deltoids'),
+        MuscleGroup(name='Arms', description='Arm muscles - biceps, triceps, forearms'),
+        MuscleGroup(name='Core', description='Core muscles - abs, obliques'),
+        MuscleGroup(name='Cardio', description='Cardiovascular exercises')
+    ]
+    db.session.add_all(muscle_groups)
+    db.session.flush()
+
+    # Create exercise types
+    exercises = [
+        # Chest
+        ExerciseType(name='Bench Press', muscle_group_id=muscle_groups[0].id, description='Barbell bench press'),
+        ExerciseType(name='Incline Dumbbell Press', muscle_group_id=muscle_groups[0].id, description='Incline press with dumbbells'),
+        ExerciseType(name='Push-ups', muscle_group_id=muscle_groups[0].id, description='Bodyweight push-ups', is_bodyweight=True),
+        ExerciseType(name='Cable Flyes', muscle_group_id=muscle_groups[0].id, description='Cable chest flyes'),
+        # Back
+        ExerciseType(name='Deadlift', muscle_group_id=muscle_groups[1].id, description='Barbell deadlift'),
+        ExerciseType(name='Pull-ups', muscle_group_id=muscle_groups[1].id, description='Pull-ups', is_bodyweight=True),
+        ExerciseType(name='Barbell Rows', muscle_group_id=muscle_groups[1].id, description='Bent-over barbell rows'),
+        ExerciseType(name='Lat Pulldown', muscle_group_id=muscle_groups[1].id, description='Lat pulldown machine'),
+        # Legs
+        ExerciseType(name='Squat', muscle_group_id=muscle_groups[2].id, description='Barbell back squat'),
+        ExerciseType(name='Romanian Deadlift', muscle_group_id=muscle_groups[2].id, description='RDL for hamstrings'),
+        ExerciseType(name='Leg Press', muscle_group_id=muscle_groups[2].id, description='Leg press machine'),
+        ExerciseType(name='Lunges', muscle_group_id=muscle_groups[2].id, description='Walking or stationary lunges'),
+        ExerciseType(name='Calf Raises', muscle_group_id=muscle_groups[2].id, description='Standing calf raises'),
+        # Shoulders
+        ExerciseType(name='Overhead Press', muscle_group_id=muscle_groups[3].id, description='Standing barbell press'),
+        ExerciseType(name='Lateral Raises', muscle_group_id=muscle_groups[3].id, description='Dumbbell lateral raises'),
+        ExerciseType(name='Face Pulls', muscle_group_id=muscle_groups[3].id, description='Cable face pulls'),
+        # Arms
+        ExerciseType(name='Barbell Curl', muscle_group_id=muscle_groups[4].id, description='Standing barbell curl'),
+        ExerciseType(name='Tricep Dips', muscle_group_id=muscle_groups[4].id, description='Bodyweight or weighted dips', is_bodyweight=True),
+        ExerciseType(name='Hammer Curls', muscle_group_id=muscle_groups[4].id, description='Dumbbell hammer curls'),
+        ExerciseType(name='Skull Crushers', muscle_group_id=muscle_groups[4].id, description='Lying tricep extensions'),
+        # Core
+        ExerciseType(name='Plank', muscle_group_id=muscle_groups[5].id, description='Plank hold', is_bodyweight=True),
+        ExerciseType(name='Hanging Leg Raises', muscle_group_id=muscle_groups[5].id, description='Hanging leg raises', is_bodyweight=True),
+        ExerciseType(name='Russian Twists', muscle_group_id=muscle_groups[5].id, description='Weighted russian twists'),
+        # Cardio
+        ExerciseType(name='Running', muscle_group_id=muscle_groups[6].id, description='Treadmill or outdoor running', is_bodyweight=True),
+        ExerciseType(name='Cycling', muscle_group_id=muscle_groups[6].id, description='Stationary bike or outdoor cycling', is_bodyweight=True),
+    ]
+    db.session.add_all(exercises)
+    db.session.flush()
+
+    # Create a sample user
+    user = User(name='Anthony McCrovitz', email='anthony@example.com', weight=180.0)
+    db.session.add(user)
+    db.session.flush()
+
+    today = date.today()
+
+    # Workout 1 - Push day (7 days ago)
+    workout1 = Workout(user_id=user.id, date=today - timedelta(days=7), duration_minutes=75, notes='Great push day, felt strong!')
+    db.session.add(workout1)
+    db.session.flush()
+    db.session.add_all([
+        WorkoutExercise(workout_id=workout1.id, exercise_type_id=exercises[0].id, sets=4, reps=8, weight=185),
+        WorkoutExercise(workout_id=workout1.id, exercise_type_id=exercises[1].id, sets=3, reps=10, weight=65),
+        WorkoutExercise(workout_id=workout1.id, exercise_type_id=exercises[13].id, sets=4, reps=8, weight=95),
+        WorkoutExercise(workout_id=workout1.id, exercise_type_id=exercises[17].id, sets=3, reps=12, weight=0),
+    ])
+
+    # Workout 2 - Pull day (5 days ago)
+    workout2 = Workout(user_id=user.id, date=today - timedelta(days=5), duration_minutes=80, notes='Back day - focused on form')
+    db.session.add(workout2)
+    db.session.flush()
+    db.session.add_all([
+        WorkoutExercise(workout_id=workout2.id, exercise_type_id=exercises[4].id, sets=4, reps=5, weight=275),
+        WorkoutExercise(workout_id=workout2.id, exercise_type_id=exercises[5].id, sets=4, reps=8, weight=0),
+        WorkoutExercise(workout_id=workout2.id, exercise_type_id=exercises[6].id, sets=4, reps=10, weight=135),
+        WorkoutExercise(workout_id=workout2.id, exercise_type_id=exercises[16].id, sets=3, reps=12, weight=50),
+    ])
+
+    # Workout 3 - Leg day (3 days ago)
+    workout3 = Workout(user_id=user.id, date=today - timedelta(days=3), duration_minutes=90, notes='Leg day - tough but good')
+    db.session.add(workout3)
+    db.session.flush()
+    db.session.add_all([
+        WorkoutExercise(workout_id=workout3.id, exercise_type_id=exercises[8].id, sets=5, reps=5, weight=225),
+        WorkoutExercise(workout_id=workout3.id, exercise_type_id=exercises[9].id, sets=4, reps=8, weight=185),
+        WorkoutExercise(workout_id=workout3.id, exercise_type_id=exercises[10].id, sets=3, reps=12, weight=400),
+        WorkoutExercise(workout_id=workout3.id, exercise_type_id=exercises[12].id, sets=3, reps=15, weight=90),
+    ])
+
+    # Workout 4 - Upper body (1 day ago)
+    workout4 = Workout(user_id=user.id, date=today - timedelta(days=1), duration_minutes=70, notes='Upper body hypertrophy work')
+    db.session.add(workout4)
+    db.session.flush()
+    db.session.add_all([
+        WorkoutExercise(workout_id=workout4.id, exercise_type_id=exercises[0].id, sets=3, reps=12, weight=165),
+        WorkoutExercise(workout_id=workout4.id, exercise_type_id=exercises[7].id, sets=3, reps=10, weight=140),
+        WorkoutExercise(workout_id=workout4.id, exercise_type_id=exercises[14].id, sets=3, reps=15, weight=25),
+        WorkoutExercise(workout_id=workout4.id, exercise_type_id=exercises[18].id, sets=3, reps=12, weight=35),
+    ])
+
+    db.session.commit()
+    print("✓ Seeded sample data: 7 muscle groups, 25+ exercises, 1 user, 4 workouts")
+
+
+def seed_if_needed():
+    """Ensure tables exist and seed sample data if empty."""
+    with app.app_context():
+        db.create_all()
+        if User.query.count() == 0:
+            create_sample_data()
 
 
 @app.route("/api/users", methods=['GET'])
